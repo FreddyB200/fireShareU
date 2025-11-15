@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # Base de datos PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: fireshareu-postgres
+    environment:
+      POSTGRES_DB: fireshareu
+      POSTGRES_USER: fireshareu
+      POSTGRES_PASSWORD: fireshareu
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - fireshareu-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fireshareu"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend Spring Boot
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: fireshareu-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      - "8080:8080"
+    networks:
+      - fireshareu-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # NGINX como reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: fireshareu-nginx
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    networks:
+      - fireshareu-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+# Volúmenes persistentes
+volumes:
+  postgres_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+# Red para comunicación entre contenedores
+networks:
+  fireshareu-network:
+    driver: bridge

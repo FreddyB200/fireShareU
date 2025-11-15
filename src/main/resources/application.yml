@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: fireShareU
+
+  profiles:
+    active: dev
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# JWT Configuration
+jwt:
+  secret: fireShareU-super-secret-key-change-in-production-2024-minimum-256-bits-for-HS256-algorithm
+  expiration: 86400000 # 24 hours in milliseconds
+
+# File Storage Configuration
+file:
+  upload-dir: ./uploads
+
+---
+# Development Profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fireshareu
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+---
+# Docker Profile
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+  datasource:
+    url: jdbc:postgresql://postgres:5432/fireshareu
+    username: fireshareu
+    password: fireshareu
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+file:
+  upload-dir: /app/uploads
