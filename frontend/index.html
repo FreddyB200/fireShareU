@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fireShareU - Mini Google Drive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- Login/Register Page -->
+    <div id="authPage" class="min-h-screen flex items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+            <h1 class="text-3xl font-bold text-center mb-8 text-blue-600">fireShareU</h1>
+
+            <!-- Tabs -->
+            <div class="flex mb-6 border-b">
+                <button id="loginTab" class="flex-1 py-2 px-4 text-center border-b-2 border-blue-600 text-blue-600 font-semibold">
+                    Login
+                </button>
+                <button id="registerTab" class="flex-1 py-2 px-4 text-center text-gray-600">
+                    Register
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="loginEmail" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="loginPassword" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit"
+                    class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">
+                    Login
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                    <input type="text" id="registerName" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="registerEmail" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="registerPassword" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit"
+                    class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">
+                    Register
+                </button>
+            </form>
+
+            <div id="authMessage" class="mt-4 text-center text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-blue-600">fireShareU</h1>
+                <div class="flex items-center space-x-4">
+                    <span id="userName" class="text-gray-700"></span>
+                    <button id="logoutBtn" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Upload Section -->
+            <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                <h2 class="text-xl font-semibold mb-4">Upload File</h2>
+                <form id="uploadForm" class="flex items-center space-x-4">
+                    <input type="file" id="fileInput" required
+                        class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit"
+                        class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">
+                        Upload
+                    </button>
+                </form>
+                <div id="uploadMessage" class="mt-2 text-sm"></div>
+            </div>
+
+            <!-- Files Navigation Tabs -->
+            <div class="bg-white rounded-lg shadow-md">
+                <div class="flex border-b">
+                    <button id="myFilesTab" class="flex-1 py-3 px-4 text-center border-b-2 border-blue-600 text-blue-600 font-semibold">
+                        My Files
+                    </button>
+                    <button id="sharedFilesTab" class="flex-1 py-3 px-4 text-center text-gray-600">
+                        Shared with Me
+                    </button>
+                </div>
+
+                <!-- My Files List -->
+                <div id="myFilesSection" class="p-6">
+                    <div id="filesList" class="space-y-2">
+                        <!-- Files will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Shared Files List -->
+                <div id="sharedFilesSection" class="p-6 hidden">
+                    <div id="sharedFilesList" class="space-y-2">
+                        <!-- Shared files will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Share File</h2>
+            <form id="shareForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">User Email</label>
+                    <input type="email" id="shareEmail" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Enter email to share with">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Permission</label>
+                    <select id="sharePermission" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="READ">Read Only (Download)</option>
+                        <option value="WRITE">Read & Write (Full Access)</option>
+                    </select>
+                </div>
+                <div id="shareMessage" class="text-sm"></div>
+                <div class="flex space-x-3">
+                    <button type="submit"
+                        class="flex-1 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">
+                        Share
+                    </button>
+                    <button type="button" onclick="closeShareModal()"
+                        class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Permissions Modal -->
+    <div id="permissionsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h2 class="text-xl font-semibold mb-4">File Permissions</h2>
+            <div id="permissionsList" class="space-y-2 mb-4">
+                <!-- Permissions will be loaded here -->
+            </div>
+            <button onclick="closePermissionsModal()"
+                class="w-full bg-gray-300 text-gray-700 py-2 rounded-md hover:bg-gray-400 transition">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost';
+        let token = localStorage.getItem('token');
+        let userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        let currentFileId = null;
+
+        // Elements
+        const authPage = document.getElementById('authPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const authMessage = document.getElementById('authMessage');
+        const uploadForm = document.getElementById('uploadForm');
+        const filesList = document.getElementById('filesList');
+        const sharedFilesList = document.getElementById('sharedFilesList');
+        const userName = document.getElementById('userName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const uploadMessage = document.getElementById('uploadMessage');
+        const myFilesTab = document.getElementById('myFilesTab');
+        const sharedFilesTab = document.getElementById('sharedFilesTab');
+        const myFilesSection = document.getElementById('myFilesSection');
+        const sharedFilesSection = document.getElementById('sharedFilesSection');
+        const shareModal = document.getElementById('shareModal');
+        const shareForm = document.getElementById('shareForm');
+        const shareMessage = document.getElementById('shareMessage');
+        const permissionsModal = document.getElementById('permissionsModal');
+        const permissionsList = document.getElementById('permissionsList');
+
+        // Check if user is logged in
+        if (token) {
+            showDashboard();
+        }
+
+        // Tab switching - Auth
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            loginTab.classList.remove('text-gray-600');
+            registerTab.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+            registerTab.classList.add('text-gray-600');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        });
+
+        registerTab.addEventListener('click', () => {
+            registerTab.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            registerTab.classList.remove('text-gray-600');
+            loginTab.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+            loginTab.classList.add('text-gray-600');
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+
+        // Tab switching - Files
+        myFilesTab.addEventListener('click', () => {
+            myFilesTab.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            myFilesTab.classList.remove('text-gray-600');
+            sharedFilesTab.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+            sharedFilesTab.classList.add('text-gray-600');
+            myFilesSection.classList.remove('hidden');
+            sharedFilesSection.classList.add('hidden');
+        });
+
+        sharedFilesTab.addEventListener('click', () => {
+            sharedFilesTab.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+            sharedFilesTab.classList.remove('text-gray-600');
+            myFilesTab.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+            myFilesTab.classList.add('text-gray-600');
+            sharedFilesSection.classList.remove('hidden');
+            myFilesSection.classList.add('hidden');
+            loadSharedFiles();
+        });
+
+        // Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    userData = { email: data.email, name: data.name };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('userData', JSON.stringify(userData));
+                    showMessage('Login successful!', 'success');
+                    setTimeout(showDashboard, 500);
+                } else {
+                    showMessage(data.message || 'Login error', 'error');
+                }
+            } catch (error) {
+                showMessage('Connection error', 'error');
+            }
+        });
+
+        // Register
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    userData = { email: data.email, name: data.name };
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('userData', JSON.stringify(userData));
+                    showMessage('Registration successful!', 'success');
+                    setTimeout(showDashboard, 500);
+                } else {
+                    showMessage(data.message || 'Registration error', 'error');
+                }
+            } catch (error) {
+                showMessage('Connection error', 'error');
+            }
+        });
+
+        // Upload file
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showUploadMessage('Select a file', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_URL}/api/files/upload`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showUploadMessage('File uploaded successfully!', 'success');
+                    fileInput.value = '';
+                    loadFiles();
+                } else {
+                    showUploadMessage('Error uploading file', 'error');
+                }
+            } catch (error) {
+                showUploadMessage('Connection error', 'error');
+            }
+        });
+
+        // Load files
+        async function loadFiles() {
+            try {
+                const response = await fetch(`${API_URL}/api/files`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const files = await response.json();
+                    displayFiles(files);
+                } else {
+                    filesList.innerHTML = '<p class="text-gray-500">Error loading files</p>';
+                }
+            } catch (error) {
+                filesList.innerHTML = '<p class="text-gray-500">Connection error</p>';
+            }
+        }
+
+        // Load shared files
+        async function loadSharedFiles() {
+            try {
+                const response = await fetch(`${API_URL}/api/files/shared-with-me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const files = await response.json();
+                    displaySharedFiles(files);
+                } else {
+                    sharedFilesList.innerHTML = '<p class="text-gray-500">Error loading shared files</p>';
+                }
+            } catch (error) {
+                sharedFilesList.innerHTML = '<p class="text-gray-500">Connection error</p>';
+            }
+        }
+
+        // Display files
+        function displayFiles(files) {
+            if (files.length === 0) {
+                filesList.innerHTML = '<p class="text-gray-500">No files yet. Upload your first file!</p>';
+                return;
+            }
+
+            filesList.innerHTML = files.map(file => `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-md hover:bg-gray-50">
+                    <div class="flex items-center space-x-4">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-gray-900">${file.name}</p>
+                            <p class="text-sm text-gray-500">${formatSize(file.size)} • ${new Date(file.uploadedAt).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="downloadFile('${file.id}', '${file.name}')"
+                            class="text-blue-600 hover:text-blue-700 px-3 py-1 border border-blue-600 rounded-md text-sm">
+                            Download
+                        </button>
+                        <button onclick="openShareModal('${file.id}')"
+                            class="text-green-600 hover:text-green-700 px-3 py-1 border border-green-600 rounded-md text-sm">
+                            Share
+                        </button>
+                        <button onclick="viewPermissions('${file.id}')"
+                            class="text-purple-600 hover:text-purple-700 px-3 py-1 border border-purple-600 rounded-md text-sm">
+                            Permissions
+                        </button>
+                        <button onclick="deleteFile('${file.id}')"
+                            class="text-red-600 hover:text-red-700 px-3 py-1 border border-red-600 rounded-md text-sm">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display shared files
+        function displaySharedFiles(files) {
+            if (files.length === 0) {
+                sharedFilesList.innerHTML = '<p class="text-gray-500">No files shared with you yet.</p>';
+                return;
+            }
+
+            sharedFilesList.innerHTML = files.map(file => `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-md hover:bg-gray-50">
+                    <div class="flex items-center space-x-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-gray-900">${file.name}</p>
+                            <p class="text-sm text-gray-500">${formatSize(file.size)} • Shared by ${file.ownerName}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="downloadFile('${file.id}', '${file.name}')"
+                            class="text-blue-600 hover:text-blue-700 px-3 py-1 border border-blue-600 rounded-md text-sm">
+                            Download
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open share modal
+        function openShareModal(fileId) {
+            currentFileId = fileId;
+            shareModal.classList.remove('hidden');
+            document.getElementById('shareEmail').value = '';
+            document.getElementById('sharePermission').value = 'READ';
+            shareMessage.innerHTML = '';
+        }
+
+        // Close share modal
+        function closeShareModal() {
+            shareModal.classList.add('hidden');
+            currentFileId = null;
+        }
+
+        // Share file
+        shareForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('shareEmail').value;
+            const permission = document.getElementById('sharePermission').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/files/${currentFileId}/share`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userEmail: email,
+                        permissionType: permission
+                    })
+                });
+
+                if (response.ok) {
+                    shareMessage.innerHTML = '<span class="text-green-600">File shared successfully!</span>';
+                    setTimeout(() => {
+                        closeShareModal();
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    shareMessage.innerHTML = `<span class="text-red-600">${error.message || 'Error sharing file'}</span>`;
+                }
+            } catch (error) {
+                shareMessage.innerHTML = '<span class="text-red-600">Connection error</span>';
+            }
+        });
+
+        // View permissions
+        async function viewPermissions(fileId) {
+            try {
+                const response = await fetch(`${API_URL}/api/files/${fileId}/permissions`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const permissions = await response.json();
+                    displayPermissions(permissions, fileId);
+                    permissionsModal.classList.remove('hidden');
+                } else {
+                    alert('Error loading permissions');
+                }
+            } catch (error) {
+                alert('Connection error');
+            }
+        }
+
+        // Display permissions
+        function displayPermissions(permissions, fileId) {
+            if (permissions.length === 0) {
+                permissionsList.innerHTML = '<p class="text-gray-500">No one has access to this file yet.</p>';
+                return;
+            }
+
+            permissionsList.innerHTML = permissions.map(perm => `
+                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-md">
+                    <div>
+                        <p class="font-medium text-gray-900">${perm.userName}</p>
+                        <p class="text-sm text-gray-500">${perm.userEmail} • ${perm.permissionType}</p>
+                    </div>
+                    <button onclick="revokePermission('${fileId}', '${perm.id}')"
+                        class="text-red-600 hover:text-red-700 px-3 py-1 border border-red-600 rounded-md text-sm">
+                        Revoke
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Close permissions modal
+        function closePermissionsModal() {
+            permissionsModal.classList.add('hidden');
+        }
+
+        // Revoke permission
+        async function revokePermission(fileId, permissionId) {
+            if (!confirm('Are you sure you want to revoke this permission?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/files/${fileId}/permissions/${permissionId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    viewPermissions(fileId); // Reload permissions
+                } else {
+                    alert('Error revoking permission');
+                }
+            } catch (error) {
+                alert('Connection error');
+            }
+        }
+
+        // Download file
+        async function downloadFile(fileId, fileName) {
+            try {
+                const response = await fetch(`${API_URL}/api/files/${fileId}/download`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Error downloading file');
+                }
+            } catch (error) {
+                alert('Connection error');
+            }
+        }
+
+        // Delete file
+        async function deleteFile(fileId) {
+            if (!confirm('Are you sure you want to delete this file?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/files/${fileId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    loadFiles();
+                } else {
+                    alert('Error deleting file');
+                }
+            } catch (error) {
+                alert('Connection error');
+            }
+        }
+
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userData');
+            token = null;
+            userData = {};
+            authPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+        });
+
+        // Show dashboard
+        function showDashboard() {
+            authPage.classList.add('hidden');
+            dashboardPage.classList.remove('hidden');
+            userName.textContent = userData.name || userData.email;
+            loadFiles();
+        }
+
+        // Helper functions
+        function showMessage(message, type) {
+            authMessage.innerHTML = `<span class="${type === 'success' ? 'text-green-600' : 'text-red-600'}">${message}</span>`;
+        }
+
+        function showUploadMessage(message, type) {
+            uploadMessage.innerHTML = `<span class="${type === 'success' ? 'text-green-600' : 'text-red-600'}">${message}</span>`;
+            setTimeout(() => uploadMessage.innerHTML = '', 3000);
+        }
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+    </script>
+</body>
+</html>

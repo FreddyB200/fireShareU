@@ -1,126 +1,170 @@
 # fireShareU
 
-Mini Google Drive - Sistema de almacenamiento y compartición de archivos con carpetas jerárquicas y permisos.
+Mini Google Drive - File storage and sharing system with hierarchical folders and permissions.
 
-## Descripción
+## Description
 
-fireShareU es una aplicación web que permite a los usuarios:
-- Registrarse y autenticarse con JWT
-- Subir, descargar y eliminar archivos
-- Organizar archivos en carpetas jerárquicas
-- Compartir archivos con otros usuarios con permisos (lectura/escritura)
-- Gestionar archivos compartidos
+fireShareU is a web application that allows users to:
+- Register and authenticate with JWT
+- Upload, download and delete files
+- Organize files in hierarchical folders
+- **Share files with other users** with permissions (read/write)
+- View files shared with you
+- Manage file permissions (grant and revoke access)
+- Manage shared files
 
-## Stack Tecnológico
+## Technology Stack
 
 - **Backend:** Java 17 + Spring Boot 3.2.5
-- **Base de datos:** PostgreSQL 15
-- **Servidor web:** NGINX (reverse proxy)
-- **Containerización:** Docker + Docker Compose
-- **Autenticación:** JWT (JSON Web Tokens)
+- **Database:** PostgreSQL 15
+- **Web Server:** NGINX (reverse proxy)
+- **Containerization:** Docker + Docker Compose
+- **Authentication:** JWT (JSON Web Tokens)
 - **ORM:** Spring Data JPA + Hibernate
+- **Frontend:** HTML + Tailwind CSS + Vanilla JavaScript
 
-## Arquitectura
+## Architecture
 
 ```
-Internet → NGINX (puerto 80) → Spring Boot (puerto 8080) → PostgreSQL (puerto 5432)
+Internet → NGINX (port 80) → Spring Boot (port 8080) → PostgreSQL (port 5432)
 ```
 
-### Modelo de Base de Datos
+### Database Model
 
-- **users:** Usuarios del sistema
-- **folders:** Carpetas con soporte de jerarquía (parentFolderId)
-- **files:** Archivos con metadata y referencia a carpeta
-- **file_permissions:** Permisos de compartir (READ/WRITE)
+- **users:** System users
+- **folders:** Folders with hierarchy support (parentFolderId)
+- **files:** Files with metadata and folder reference
+- **file_permissions:** Sharing permissions (READ/WRITE)
 
-## API REST Endpoints
+## Features
 
-### Autenticación
-- `POST /api/auth/register` - Registrar usuario
-- `POST /api/auth/login` - Iniciar sesión (retorna JWT)
+### 🔐 Authentication
+- User registration with name, email and password
+- Login with JWT token
+- BCrypt password encryption
+- 24-hour token expiration
+- Secure session management
 
-### Usuarios
-- `GET /api/users/me` - Obtener usuario actual
-- `GET /api/users/search?email=<email>` - Buscar usuarios
+### 📁 File Management
+- Upload files (up to 100MB)
+- Download files
+- Delete files
+- Move files between folders
+- List all your files with metadata
 
-### Carpetas
-- `POST /api/folders` - Crear carpeta
-- `GET /api/folders` - Listar carpetas raíz
-- `GET /api/folders/{id}` - Obtener carpeta
-- `GET /api/folders/{id}/children` - Listar subcarpetas
-- `DELETE /api/folders/{id}` - Eliminar carpeta
+### 🗂️ Hierarchical Folders
+- Create folders
+- Organize folders in tree structure
+- Parent-child folder relationships
+- Root folders (no parent)
+- Navigate folder contents
 
-### Archivos
-- `POST /api/files/upload` - Subir archivo (multipart/form-data)
-- `GET /api/files` - Listar archivos del usuario
-- `GET /api/files/{id}` - Obtener metadata de archivo
-- `GET /api/files/{id}/download` - Descargar archivo
-- `DELETE /api/files/{id}` - Eliminar archivo
-- `PUT /api/files/{id}/move` - Mover archivo a otra carpeta
-- `GET /api/files/shared-with-me` - Archivos compartidos conmigo
+### 🤝 **File Sharing (NEW)**
+- **Share files with users** by email
+- **READ permission:** View and download only
+- **WRITE permission:** Full access (read, modify, delete)
+- **View shared files:** See files others shared with you
+- **Manage permissions:** View who has access to your files
+- **Revoke access:** Remove permissions from users
+- **Email validation:** Only share with registered users
 
-### Compartir Archivos
-- `POST /api/files/{id}/share` - Compartir archivo
-- `GET /api/files/{id}/permissions` - Ver permisos de archivo
-- `DELETE /api/files/{id}/permissions/{permissionId}` - Revocar permiso
+## REST API Endpoints
 
-## Ejecución con Docker Compose (Recomendado)
+### Authentication
+- `POST /api/auth/register` - Register user
+- `POST /api/auth/login` - Login (returns JWT)
 
-### Prerrequisitos
-- Docker 20.x o superior
-- Docker Compose 2.x o superior
+### Users
+- `GET /api/users/me` - Get current user
+- `GET /api/users/search?email=<email>` - Search users by email
 
-### Paso 1: Clonar el repositorio
+### Folders
+- `POST /api/folders` - Create folder
+- `GET /api/folders` - List root folders
+- `GET /api/folders/{id}` - Get folder
+- `GET /api/folders/{id}/children` - List subfolders
+- `DELETE /api/folders/{id}` - Delete folder
+
+### Files
+- `POST /api/files/upload` - Upload file (multipart/form-data)
+- `GET /api/files` - List user files
+- `GET /api/files/{id}` - Get file metadata
+- `GET /api/files/{id}/download` - Download file
+- `DELETE /api/files/{id}` - Delete file
+- `PUT /api/files/{id}/move` - Move file to another folder
+- `GET /api/files/shared-with-me` - Files shared with me
+
+### **File Sharing (NEW)**
+- `POST /api/files/{id}/share` - Share file with user
+- `GET /api/files/{id}/permissions` - View file permissions
+- `DELETE /api/files/{id}/permissions/{permissionId}` - Revoke permission
+
+## Running with Docker Compose (Recommended)
+
+### Prerequisites
+- Docker 20.x or higher
+- Docker Compose 2.x or higher
+
+### Step 1: Clone repository
 ```bash
 git clone <repo-url>
 cd fireShareU
 ```
 
-### Paso 2: Ejecutar con Docker Compose
+### Step 2: Run with Docker Compose
 ```bash
-docker-compose up --build
+docker-compose up --build -d
 ```
 
-Esto levantará 3 servicios:
-1. **PostgreSQL** en puerto 5432
-2. **Spring Boot** en puerto 8080
-3. **NGINX** en puerto 80
+This will start 3 services:
+1. **PostgreSQL** on port 5432
+2. **Spring Boot** on port 8081 (mapped from 8080)
+3. **NGINX** on port 80
 
-### Acceso
-- **API REST:** http://localhost (a través de NGINX)
-- **API Directa:** http://localhost:8080 (Spring Boot directo)
+### Step 3: Start Frontend
+```bash
+cd frontend
+python3 -m http.server 3000
+```
 
-### Detener servicios
+### Access
+- **Frontend:** http://localhost:3000
+- **API REST (NGINX):** http://localhost
+- **API Direct:** http://localhost:8081 (Spring Boot direct)
+- **Database:** localhost:5432 (PostgreSQL)
+
+### Stop services
 ```bash
 docker-compose down
 ```
 
-### Ver logs
+### View logs
 ```bash
 docker-compose logs -f backend
 docker-compose logs -f nginx
 docker-compose logs -f postgres
 ```
 
-## Ejecución en Desarrollo (sin Docker)
+## Development Setup (without Docker)
 
-### Prerrequisitos
+### Prerequisites
 - Java 17
 - Maven 3.6+
 - PostgreSQL 15
+- Python 3 (for frontend server)
 
-### Paso 1: Configurar PostgreSQL
+### Step 1: Configure PostgreSQL
 ```bash
-# Crear base de datos
+# Create database
 createdb fireshareu
 
-# O con psql
+# Or with psql
 psql -U postgres
 CREATE DATABASE fireshareu;
 ```
 
-### Paso 2: Configurar application.yml
-Editar `src/main/resources/application.yml` y establecer:
+### Step 2: Configure application.yml
+Edit `src/main/resources/application.yml` and set:
 ```yaml
 spring:
   profiles:
@@ -128,61 +172,263 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/fireshareu
     username: postgres
-    password: <tu-password>
+    password: <your-password>
 ```
 
-### Paso 3: Compilar y ejecutar
+### Step 3: Compile and run
 ```bash
-# Compilar
+# Compile
 mvn clean package
 
-# Ejecutar
+# Run
 java -jar target/fireshareu-1.0.0.jar
 
-# O con Maven
+# Or with Maven
 mvn spring-boot:run
 ```
 
-La aplicación estará disponible en http://localhost:8080
+The application will be available at http://localhost:8080
 
-## Despliegue en VM Linux
-
-### Opción 1: Con Docker Compose (Recomendado)
-
+### Step 4: Run Frontend
 ```bash
-# 1. Instalar Docker y Docker Compose
+cd frontend
+python3 -m http.server 3000
+```
+
+Access the application at http://localhost:3000
+
+## Project Structure
+
+```
+fireShareU/
+├── src/
+│   ├── main/
+│   │   ├── java/com/fireshareu/
+│   │   │   ├── config/          # Configurations (Security, Storage)
+│   │   │   ├── controller/      # REST Controllers
+│   │   │   ├── dto/             # DTOs (Request/Response)
+│   │   │   ├── entity/          # JPA Entities
+│   │   │   ├── repository/      # Spring Data Repositories
+│   │   │   ├── service/         # Business Logic
+│   │   │   ├── security/        # JWT and security filters
+│   │   │   └── exception/       # Exception handling
+│   │   └── resources/
+│   │       └── application.yml  # Configuration
+│   └── test/
+├── frontend/
+│   └── index.html              # Single-page application
+├── docker/
+│   ├── Dockerfile              # Multi-stage Dockerfile
+│   └── nginx.conf              # NGINX configuration
+├── docker-compose.yml          # Service orchestration
+├── pom.xml                     # Maven dependencies
+└── README.md
+```
+
+## Technical Features
+
+### Security
+- JWT-based authentication
+- BCrypt encrypted passwords
+- Permission validation on each operation
+- CORS configured
+- Stateless session management
+
+### File Storage
+- Files saved on filesystem
+- Unique names generated with UUID
+- Metadata in database
+- Support for large files (up to 100MB)
+- Physical storage in Docker volume
+
+### Database
+- PostgreSQL with Hibernate
+- Well-defined JPA relationships
+- Automatic migrations with `ddl-auto: update`
+- Indexed queries for performance
+
+### Docker
+- Multi-stage Dockerfile to optimize image size
+- Persistent volumes for data
+- Health checks on PostgreSQL
+- Bridge network for inter-service communication
+
+## Frontend Features
+
+### User Interface
+- Clean, modern design with Tailwind CSS
+- Responsive layout
+- Tab navigation (My Files / Shared with Me)
+- Modal dialogs for actions
+
+### File Operations
+- Upload files with progress feedback
+- Download files with one click
+- Delete files with confirmation
+- View file metadata (size, date)
+
+### **Sharing Features (NEW)**
+- **Share button** on each file
+- **Share modal** with email input and permission selection
+- **Permissions modal** to view and manage access
+- **Shared with Me tab** to see files others shared with you
+- **Revoke access** with confirmation
+- Real-time feedback on share actions
+
+## API Testing Examples
+
+### Example: Register user
+```bash
+curl -X POST http://localhost/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "password123"
+  }'
+```
+
+### Example: Login
+```bash
+curl -X POST http://localhost/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "john@example.com",
+    "password": "password123"
+  }'
+```
+
+### Example: Upload file
+```bash
+TOKEN="<your-jwt-token>"
+
+curl -X POST http://localhost/api/files/upload \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@/path/to/file.pdf"
+```
+
+### **Example: Share file (NEW)**
+```bash
+curl -X POST http://localhost/api/files/{fileId}/share \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userEmail": "jane@example.com",
+    "permissionType": "READ"
+  }'
+```
+
+### **Example: View file permissions (NEW)**
+```bash
+curl -X GET http://localhost/api/files/{fileId}/permissions \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### **Example: View shared files (NEW)**
+```bash
+curl -X GET http://localhost/api/files/shared-with-me \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### **Example: Revoke permission (NEW)**
+```bash
+curl -X DELETE http://localhost/api/files/{fileId}/permissions/{permissionId} \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+## How File Sharing Works
+
+### Sharing Flow
+1. User A uploads a file
+2. User A clicks "Share" button
+3. User A enters User B's email
+4. User A selects permission type (READ or WRITE)
+5. System validates that User B exists
+6. System creates permission record
+7. User B can now see the file in "Shared with Me" tab
+8. User B can download the file (always)
+9. User B can modify/delete the file (only with WRITE permission)
+
+### Permission Types
+- **READ:** User can view and download the file
+- **WRITE:** User can view, download, modify, and delete the file
+
+### Security
+- Only file owner can share files
+- Only file owner can revoke permissions
+- Users can only share with registered users
+- Cannot share file with yourself
+- Cannot create duplicate permissions
+
+## Troubleshooting
+
+### Error: "Connection refused" to PostgreSQL
+```bash
+# Verify PostgreSQL is running
+docker-compose ps
+# Wait for health check to pass
+docker-compose logs postgres
+```
+
+### Error: "Port 80 already in use"
+```bash
+# Change port in docker-compose.yml
+ports:
+  - "8000:80"  # Use port 8000 instead of 80
+```
+
+### Error: "Cannot upload file"
+```bash
+# Check upload directory permissions
+chmod -R 755 uploads/
+```
+
+### Frontend not loading
+```bash
+# Check if frontend server is running
+lsof -i :3000
+
+# Restart frontend server
+cd frontend
+python3 -m http.server 3000
+```
+
+## Production Deployment
+
+### VM Linux Deployment
+
+#### Option 1: With Docker Compose (Recommended)
+```bash
+# 1. Install Docker and Docker Compose
 curl -fsSL https://get.docker.com -o get-docker.sh
 sudo sh get-docker.sh
 sudo apt install docker-compose
 
-# 2. Clonar el proyecto
+# 2. Clone project
 git clone <repo-url>
 cd fireShareU
 
-# 3. Ejecutar
+# 3. Run
 sudo docker-compose up -d
 
-# 4. Verificar
+# 4. Verify
 sudo docker-compose ps
 ```
 
-### Opción 2: Solo con NGINX (sin Docker en backend)
-
+#### Option 2: Without Docker
 ```bash
-# 1. Instalar Java 17
+# 1. Install Java 17
 sudo apt update
 sudo apt install openjdk-17-jre
 
-# 2. Instalar PostgreSQL
+# 2. Install PostgreSQL
 sudo apt install postgresql postgresql-contrib
 sudo -u postgres createdb fireshareu
-sudo -u postgres psql
-# ALTER USER postgres PASSWORD 'password';
 
-# 3. Instalar NGINX
+# 3. Install NGINX
 sudo apt install nginx
 
-# 4. Configurar NGINX (/etc/nginx/sites-available/fireshareu)
+# 4. Configure NGINX (/etc/nginx/sites-available/fireshareu)
 server {
     listen 80;
     server_name your-domain.com;
@@ -194,137 +440,96 @@ server {
     }
 }
 
-# 5. Habilitar sitio
+# 5. Enable site
 sudo ln -s /etc/nginx/sites-available/fireshareu /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl restart nginx
 
-# 6. Compilar y ejecutar Spring Boot
+# 6. Compile and run Spring Boot
 mvn clean package
 nohup java -jar target/fireshareu-1.0.0.jar &
 ```
 
-## Estructura del Proyecto
+## Performance & Scalability
 
-```
-fireShareU/
-├── src/
-│   ├── main/
-│   │   ├── java/com/fireshareu/
-│   │   │   ├── config/          # Configuraciones (Security, Storage)
-│   │   │   ├── controller/      # Controllers REST
-│   │   │   ├── dto/             # DTOs (Request/Response)
-│   │   │   ├── entity/          # Entidades JPA
-│   │   │   ├── repository/      # Repositorios Spring Data
-│   │   │   ├── service/         # Lógica de negocio
-│   │   │   ├── security/        # JWT y filtros de seguridad
-│   │   │   └── exception/       # Manejo de excepciones
-│   │   └── resources/
-│   │       └── application.yml  # Configuración
-│   └── test/
-├── docker/
-│   ├── Dockerfile              # Dockerfile multi-stage
-│   └── nginx.conf              # Configuración NGINX
-├── docker-compose.yml          # Orquestación de servicios
-├── pom.xml                     # Dependencias Maven
-└── README.md
-```
+### File Storage
+- Files stored with UUID names to prevent collisions
+- Metadata in database for fast queries
+- Physical files in persistent Docker volume
+- Support for large files (100MB configurable)
 
-## Características Técnicas
+### Database
+- Indexed foreign keys for performance
+- Connection pooling
+- Prepared statements to prevent SQL injection
 
-### Seguridad
-- Autenticación basada en JWT
-- Contraseñas encriptadas con BCrypt
-- Validación de permisos en cada operación
-- CORS configurado
+### Caching
+- JWT token stored in browser localStorage
+- Reduces authentication overhead
+- 24-hour token expiration
 
-### Almacenamiento de Archivos
-- Archivos guardados en sistema de archivos
-- Nombres únicos generados con UUID
-- Metadata en base de datos
-- Soporte para archivos grandes (hasta 100MB)
+## Security Best Practices
 
-### Base de Datos
-- PostgreSQL con Hibernate
-- Relaciones JPA bien definidas
-- Migraciones automáticas con `ddl-auto: update`
+### Implemented
+✅ JWT authentication
+✅ BCrypt password hashing
+✅ CORS configuration
+✅ SQL injection prevention (JPA)
+✅ File permission validation
+✅ Email validation
+✅ Stateless sessions
 
-### Docker
-- Dockerfile multi-stage para optimizar tamaño
-- Volúmenes persistentes para datos
-- Health checks en PostgreSQL
-- Network bridge para comunicación entre servicios
+### Recommended for Production
+⚠️ Change JWT secret key
+⚠️ Use HTTPS (SSL/TLS)
+⚠️ Add rate limiting
+⚠️ Implement file type validation
+⚠️ Add virus scanning
+⚠️ Set up backup system
+⚠️ Configure firewall rules
 
-## Testing de la API
+## Future Enhancements
 
-### Ejemplo: Registrar usuario
-```bash
-curl -X POST http://localhost/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "password123"
-  }'
-```
+- [ ] Folder sharing
+- [ ] Public file links with expiration
+- [ ] File versioning
+- [ ] Trash/Recycle bin
+- [ ] Search files by name/content
+- [ ] File previews (images, PDFs)
+- [ ] Drag & drop upload
+- [ ] Progress bars for uploads
+- [ ] Email notifications
+- [ ] Activity logs
+- [ ] Storage quota per user
+- [ ] Admin dashboard
 
-### Ejemplo: Login
-```bash
-curl -X POST http://localhost/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "john@example.com",
-    "password": "password123"
-  }'
-```
+## Contributing
 
-### Ejemplo: Subir archivo
-```bash
-TOKEN="<tu-jwt-token>"
+This is a university project for learning purposes. Feel free to fork and enhance!
 
-curl -X POST http://localhost/api/files/upload \
-  -H "Authorization: Bearer $TOKEN" \
-  -F "file=@/path/to/file.pdf"
-```
-
-### Ejemplo: Compartir archivo
-```bash
-curl -X POST http://localhost/api/files/{fileId}/share \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "userEmail": "jane@example.com",
-    "permissionType": "READ"
-  }'
-```
-
-## Troubleshooting
-
-### Error: "Connection refused" a PostgreSQL
-```bash
-# Verificar que PostgreSQL esté corriendo
-docker-compose ps
-# Esperar a que el health check pase
-docker-compose logs postgres
-```
-
-### Error: "Port 80 already in use"
-```bash
-# Cambiar puerto en docker-compose.yml
-ports:
-  - "8000:80"  # Usar puerto 8000 en lugar de 80
-```
-
-### Error: "Cannot upload file"
-```bash
-# Verificar permisos del directorio uploads
-chmod -R 755 uploads/
-```
-
-## Autor
-
-Proyecto desarrollado para práctica universitaria con tecnologías profesionales.
-
-## Licencia
+## License
 
 MIT License
+
+## Author
+
+Developed as a university practice project using professional technologies.
+
+---
+
+## Quick Start Summary
+
+```bash
+# 1. Start backend with Docker
+docker-compose up -d
+
+# 2. Start frontend
+cd frontend && python3 -m http.server 3000
+
+# 3. Open browser
+http://localhost:3000
+
+# 4. Create account and start using!
+```
+
+**Enjoy using fireShareU! 🚀**
